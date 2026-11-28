@@ -4,6 +4,11 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
+    const toml = b.dependency("toml", .{
+        .target = target,
+        .optimize = optimize,
+    });
+
     const mod = b.addModule("allup", .{
         .root_source_file = b.path("src/root.zig"),
         .target = target,
@@ -17,6 +22,7 @@ pub fn build(b: *std.Build) void {
             .optimize = optimize,
             .imports = &.{
                 .{ .name = "allup", .module = mod },
+                .{ .name = "toml", .module = toml.module("toml") },
             },
         }),
     });
