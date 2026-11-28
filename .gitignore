@@ -1,10 +1,7 @@
-# Rust
-target/
-.cargo/*.toml
-
-# Nodes tools
-node_modules/
-
 # Nix
 result/
 .direnv/
+
+# Zig
+.zig-cache/
+zig-out/

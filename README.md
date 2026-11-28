@@ -39,10 +39,6 @@ Rust docs: OK (580 ms)
 
 > **Note** It is also possible to get the output as JSON.
 
-## Installation
-
-`cargo install allup --locked`
-
 ## Maintenance status
 
 I made this project for my personal use. I'll be happy if it can be useful to anyone else, but there are a few things to keep in mind:

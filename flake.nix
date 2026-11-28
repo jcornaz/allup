@@ -5,42 +5,20 @@
 
   outputs = { self, nixpkgs, ... }: {
     packages = builtins.mapAttrs (system: pkgs: {
-      default = pkgs.callPackage ({ rustPlatform, debug ? false }:
-        rustPlatform.buildRustPackage {
-          name = "allup";
-          buildMode = if debug then "debug" else "release";
-          src = ./.;
-          cargoLock.lockFile = ./Cargo.lock;
-          nativeBuildInputs = [
-            pkgs.pkg-config
-          ];
-          buildInputs = [
-            pkgs.openssl
-          ];
-        }
-      ) {};
-      debug = self.packages.${system}.default.override { debug = true; };
+      default = pkgs.callPackage ./package.nix {
+        zig = pkgs.zig_0_17;
+      };
+      debug = self.packages.${system}.default.override {
+        debugMode = true;
+      };
     }) nixpkgs.legacyPackages;
 
     devShells = builtins.mapAttrs (system: pkgs: {
       default = pkgs.mkShell {
         packages = [
-          pkgs.just
-          pkgs.rustc
-          pkgs.rust-analyzer
-          pkgs.rustfmt
-          pkgs.clippy
-          pkgs.cargo
-          pkgs.cargo-msrv
-          pkgs.cargo-hack
-          pkgs.cargo-audit
-          pkgs.cargo-release
-          pkgs.pkg-config
-          pkgs.openssl
+          pkgs.zig_0_17
+          pkgs.zls_0_17
         ];
-        shellHook = ''
-          cargo --version
-        '';
       };
     }) nixpkgs.legacyPackages;
   };
