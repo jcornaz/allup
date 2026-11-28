@@ -11,6 +11,12 @@
           buildMode = if debug then "debug" else "release";
           src = ./.;
           cargoLock.lockFile = ./Cargo.lock;
+          nativeBuildInputs = [
+            pkgs.pkg-config
+          ];
+          buildInputs = [
+            pkgs.openssl
+          ];
         }
       ) {};
       debug = self.packages.${system}.default.override { debug = true; };
@@ -28,6 +34,8 @@
           pkgs.cargo-msrv
           pkgs.cargo-hack
           pkgs.cargo-release
+          pkgs.pkg-config
+          pkgs.openssl
         ];
         shellHook = ''
           cargo --version
