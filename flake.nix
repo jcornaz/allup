@@ -33,6 +33,7 @@
           pkgs.cargo
           pkgs.cargo-msrv
           pkgs.cargo-hack
+          pkgs.cargo-audit
           pkgs.cargo-release
           pkgs.pkg-config
           pkgs.openssl
