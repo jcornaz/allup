@@ -1,46 +1,21 @@
 {
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
   };
 
   outputs = { self, nixpkgs, ... }: {
     packages = builtins.mapAttrs (system: pkgs: {
-      default = pkgs.callPackage ({ rustPlatform, debug ? false }:
-        rustPlatform.buildRustPackage {
-          name = "allup";
-          buildMode = if debug then "debug" else "release";
-          src = ./.;
-          cargoLock.lockFile = ./Cargo.lock;
-          nativeBuildInputs = [
-            pkgs.pkg-config
-          ];
-          buildInputs = [
-            pkgs.openssl
-          ];
-        }
-      ) {};
-      debug = self.packages.${system}.default.override { debug = true; };
+      default = pkgs.callPackage ./package.nix {
+        zigPackage = pkgs.zig_0_17;
+      };
+      debug = self.packages.${system}.default.override {
+        debugMode = true;
+      };
     }) nixpkgs.legacyPackages;
 
     devShells = builtins.mapAttrs (system: pkgs: {
       default = pkgs.mkShell {
-        packages = [
-          pkgs.just
-          pkgs.rustc
-          pkgs.rust-analyzer
-          pkgs.rustfmt
-          pkgs.clippy
-          pkgs.cargo
-          pkgs.cargo-msrv
-          pkgs.cargo-hack
-          pkgs.cargo-audit
-          pkgs.cargo-release
-          pkgs.pkg-config
-          pkgs.openssl
-        ];
-        shellHook = ''
-          cargo --version
-        '';
+        packages = [pkgs.zig_0_17 pkgs.zls_0_17];
       };
     }) nixpkgs.legacyPackages;
   };
