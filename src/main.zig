@@ -76,6 +76,10 @@ pub fn main(init: std.process.Init) !u8 {
     try display(stdout, endpoints, results, try Io.File.isTty(Io.File.stdout(), io));
     try stdout.flush();
 
+    for (results) |res| {
+        if ((try res).status != .up) return 1;
+    }
+
     return 0;
 }
 
