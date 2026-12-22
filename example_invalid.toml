@@ -1,0 +1,11 @@
+[[endpoints]]
+name = "Google"
+url = "https://google.com"
+
+[[endpoints]]
+name = "Github"
+uri = "https://github.com"
+
+[[endpoints]]
+name = "Rust docs"
+url = "https://docs.rs"

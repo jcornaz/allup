@@ -25,22 +25,42 @@ pub fn main(init: std.process.Init) !u8 {
     var argIter = try init.minimal.args.iterateAllocator(gpa);
     _ = argIter.next();
 
-    const file_path = if (argIter.next()) |file| file else blk: {
-        break :blk init.environ_map.get("ALLUP_FILE") orelse {
-            const msg = "Usage: allup <CONFIG_FILE>\n";
-            var stderr_buf: [msg.len]u8 = undefined;
-            var stderr_writer = Io.File.stderr().writer(io, &stderr_buf);
-            const stderr = &stderr_writer.interface;
-            try stderr.print(msg, .{});
+    const config = config: {
+        var stderr_buf: [512]u8 = undefined;
+        var stderr_writer = Io.File.stderr().writer(io, &stderr_buf);
+        const stderr = &stderr_writer.interface;
+
+        const file_path = if (argIter.next()) |file| file else blk: {
+            break :blk init.environ_map.get("ALLUP_FILE") orelse {
+                try stderr.print("Usage: allup <CONFIG_FILE>\n", .{});
+                try stderr.flush();
+                return 1;
+            };
+        };
+
+        var parser = toml.Parser(Config).init(gpa);
+        defer parser.deinit();
+        break :config parser.parseFile(io, file_path) catch {
+            if (parser.error_info) |info| {
+                switch (info) {
+                    .parse => |position| {
+                        try stderr.print("syntax error at line {d}", .{position.line});
+                    },
+                    .struct_mapping => |mapping| {
+                        std.debug.assert(mapping.len > 0);
+                        try stderr.print("missing or invalid value: '{s}", .{info.struct_mapping[0]});
+                        for (info.struct_mapping[1..]) |name| try stderr.print(".{s}", .{name});
+                        try stderr.print("'", .{});
+                    },
+                    .unknown_fields => unreachable,
+                }
+            } else {
+                try stderr.print("cannot read config file", .{});
+            }
+            try stderr.print("\n", .{});
             try stderr.flush();
             return 1;
         };
-    };
-
-    const config = config: {
-        var parser = toml.Parser(Config).init(gpa);
-        defer parser.deinit();
-        break :config try parser.parseFile(io, file_path);
     };
     defer config.deinit();
 
@@ -70,7 +90,7 @@ pub fn main(init: std.process.Init) !u8 {
     try group.await(io);
     root_progress.end();
 
-    var stdout_buf: [1024]u8 = undefined;
+    var stdout_buf: [512]u8 = undefined;
     var stdout_writer = Io.File.stdout().writer(io, &stdout_buf);
     const stdout = &stdout_writer.interface;
     try display(stdout, endpoints, results, try Io.File.isTty(Io.File.stdout(), io));
