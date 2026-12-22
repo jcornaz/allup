@@ -44,18 +44,12 @@ pub fn main(init: std.process.Init) !u8 {
     };
     defer config.deinit();
 
+    const endpoints = config.value.endpoints;
     const root_progress = Progress.start(io, .{
         .root_name = "sending probes...",
-        .estimated_total_items = config.value.endpoints.len,
+        .estimated_total_items = endpoints.len,
     });
     defer root_progress.end();
-
-    const endpoints = config.value.endpoints;
-    for (endpoints) |endpoint| {
-        _ = std.Uri.parse(endpoint.url) catch {
-            log.err("invalid url: '{s}'", .{endpoint.url});
-        };
-    }
 
     var http_client: http.Client = .{
         .allocator = gpa,

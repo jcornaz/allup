@@ -74,6 +74,7 @@ fn doProbe(client: *http.Client, uri: std.Uri, max_redirect: u16) !Status {
     log.debug("GET {f}", .{uri});
     var req = client.request(.GET, uri, .{
         .redirect_behavior = .init(max_redirect),
+        .keep_alive = false,
     }) catch |err| {
         switch (err) {
             error.OutOfMemory, error.Canceled => |e| return e,
@@ -91,13 +92,7 @@ fn doProbe(client: *http.Client, uri: std.Uri, max_redirect: u16) !Status {
             else => return .@"unreachable",
         }
     };
-    log.debug("GET {f} = {t}", .{ uri, resp.head.status });
-
-    // Work around https://codeberg.org/ziglang/zig/issues/36830
-    if (resp.head.status == .no_content and resp.request.response_content_length == null) {
-        resp.request.response_content_length = 0;
-    }
-
+    log.debug("received {t} from {f}", .{ resp.head.status, uri });
     const status: Status = switch (resp.head.status.class()) {
         .success => .up,
         .redirect => .too_many_redirects,
