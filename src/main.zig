@@ -25,14 +25,16 @@ pub fn main(init: std.process.Init) !u8 {
     var argIter = try init.minimal.args.iterateAllocator(gpa);
     _ = argIter.next();
 
-    const file_path = if (argIter.next()) |file| file else {
-        const msg = "Usage: allup <CONFIG_FILE>\n";
-        var stderr_buf: [msg.len]u8 = undefined;
-        var stderr_writer = Io.File.stderr().writer(io, &stderr_buf);
-        const stderr = &stderr_writer.interface;
-        try stderr.print(msg, .{});
-        try stderr.flush();
-        return 1;
+    const file_path = if (argIter.next()) |file| file else blk: {
+        break :blk init.environ_map.get("ALLUP_FILE") orelse {
+            const msg = "Usage: allup <CONFIG_FILE>\n";
+            var stderr_buf: [msg.len]u8 = undefined;
+            var stderr_writer = Io.File.stderr().writer(io, &stderr_buf);
+            const stderr = &stderr_writer.interface;
+            try stderr.print(msg, .{});
+            try stderr.flush();
+            return 1;
+        };
     };
 
     const config = config: {
