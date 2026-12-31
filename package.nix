@@ -5,8 +5,8 @@ let
 in
 
 stdenv.mkDerivation {
-  name = binName;
-  version = "2.0.0";
+  pname = binName;
+  version = "2.0.1";
   src = ./.;
   nativeBuildInputs = [zig];
 

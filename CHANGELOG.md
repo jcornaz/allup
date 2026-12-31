@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-31
+
+* Fix version number of nix pacakge
+
+
 ## [2.0.0] - 2026-12-31
 
 * Rewrite in zig
@@ -162,7 +167,8 @@ Dependency updates
 * Read file at `ALLUP_FILE` environment variable
 * `--json` flag to get output as JSON
 
-[Unreleased]: https://github.com/jcornaz/allup/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/jcornaz/allup/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/jcornaz/allup/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/jcornaz/allup/compare/v1.0.19...2.0.0
 [1.0.19]: https://github.com/jcornaz/allup/compare/v1.0.18...v1.0.19
 [1.0.18]: https://github.com/jcornaz/allup/compare/v1.0.17...v1.0.18
