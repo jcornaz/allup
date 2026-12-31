@@ -6,6 +6,7 @@ in
 
 stdenv.mkDerivation {
   name = binName;
+  version = "2.0.0";
   src = ./.;
   nativeBuildInputs = [zig];
 

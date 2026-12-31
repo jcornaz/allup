@@ -7,7 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-31
+
 * Rewrite in zig
+
+### Breaking changes
+
+* `--json (-j)`, `--help (-h)` and `--version (-V)` subcomands have been removed.
+
 
 ## [1.0.19] - 2026-12-01
 
@@ -155,7 +162,8 @@ Dependency updates
 * Read file at `ALLUP_FILE` environment variable
 * `--json` flag to get output as JSON
 
-[Unreleased]: https://github.com/jcornaz/allup/compare/v1.0.19...HEAD
+[Unreleased]: https://github.com/jcornaz/allup/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/jcornaz/allup/compare/v1.0.19...2.0.0
 [1.0.19]: https://github.com/jcornaz/allup/compare/v1.0.18...v1.0.19
 [1.0.18]: https://github.com/jcornaz/allup/compare/v1.0.17...v1.0.18
 [1.0.17]: https://github.com/jcornaz/allup/compare/v1.0.16...v1.0.17
