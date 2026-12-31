@@ -13,5 +13,7 @@ jobs:
         with:
           name: jcornaz
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - run: nix build --no-link .#devShells.$(nix eval --impure --raw --expr 'builtins.currentSystem').default
       - run: zig build test
+        shell: 'nix develop -c bash -e {0}'
       - run: nix build .
