@@ -1,6 +1,8 @@
 name: Build
 
-on: push
+on:
+  push:
+    branches: [main]
 
 jobs:
   build:
@@ -13,7 +15,11 @@ jobs:
         with:
           name: jcornaz
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-      - run: nix build --no-link .#devShells.$(nix eval --impure --raw --expr 'builtins.currentSystem').default
+          skipPush: true
+
       - run: zig build test
         shell: 'nix develop -c bash -e {0}'
-      - run: nix build .
+
+      - run: nix build
+      - run: cachix push jcornaz result
+      - run: cachix pin jcornaz allup-main ./result --keep-revisions 10
